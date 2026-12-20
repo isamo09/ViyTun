@@ -1,0 +1,22 @@
+# Установка:
+#   install -m755 viy-linux-x86_64 /usr/local/bin/viy
+#   install -d -m700 /etc/viy ; install -m600 server.toml /etc/viy/server.toml     (или client.toml / bridge.toml)
+#   cp viy@.service /etc/systemd/system/ ; systemctl daemon-reload
+#   systemctl enable --now viy@server        (viy@client / viy@bridge)
+#   journalctl -u viy@server -f
+[Unit]
+Description=Viy %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/viy %i -c /etc/viy/%i.toml --no-ui
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
